@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-obsidian: #050505;
+  --bg-surface: #0a0a0a;
+  --text-primary: #ffffff;
+  --text-secondary: #999999;
+  --accent-orange: #ff5a1f;
+  --border-hairline: rgba(255, 255, 255, 0.1);
+}
+
+html {
+  background-color: #050505;
+  color: #ffffff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 90, 31, 0.5) #050505;
+}
+
+body {
+  margin: 0;
+  background-color: #050505;
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* Custom cursor enabled only on fine-pointer desktop devices */
+@media (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button {
+    cursor: none;
+  }
+}
+
+/* Metallic silver-white editorial display sheen seen in reference video */
+.text-metallic {
+  background: linear-gradient(180deg, #ffffff 0%, #e4e4e4 55%, #7a7a7a 115%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Subtle film grain texture */
+.grain-overlay {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Subtle glitch animation for intro and micro-accents */
+@keyframes glitch-shift {
+  0%,
+  100% {
+    transform: translate(0);
+    text-shadow: none;
+  }
+  20% {
+    transform: translate(-2px, 1px);
+    text-shadow: 2px 0 #ff5a1f, -2px 0 #ffffff;
+  }
+  40% {
+    transform: translate(2px, -1px);
+    text-shadow: -2px 0 #ff5a1f, 2px 0 rgba(255, 255, 255, 0.6);
+  }
+  60% {
+    transform: translate(-1px, 0);
+    text-shadow: 1px 0 #ff5a1f;
+  }
+  80% {
+    transform: translate(1px, 1px);
+    text-shadow: none;
+  }
+}
+
+.glitch-active {
+  animation: glitch-shift 0.28s steps(2, end) infinite;
+}
+
+/* Brutalist architectural hairline utility */
+.hairline-card {
+  background-color: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hairline-card:hover {
+  border-color: rgba(255, 90, 31, 0.45);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
