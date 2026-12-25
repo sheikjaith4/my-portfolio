@@ -10,11 +10,13 @@ interface TerminalLine {
 
 interface DeveloperTerminalProps {
   onNavigate: (id: string) => void;
+  onOpenResume: () => void;
 }
 
 const QUICK_COMMANDS = [
   'help',
   'whoami',
+  'resume',
   'experience',
   'skills',
   'projects',
@@ -23,7 +25,10 @@ const QUICK_COMMANDS = [
   'contact',
 ];
 
-export const DeveloperTerminal: React.FC<DeveloperTerminalProps> = ({ onNavigate }) => {
+export const DeveloperTerminal: React.FC<DeveloperTerminalProps> = ({
+  onNavigate,
+  onOpenResume,
+}) => {
   const [input, setInput] = useState('');
   const [lines, setLines] = useState<TerminalLine[]>([
     {
@@ -70,8 +75,14 @@ export const DeveloperTerminal: React.FC<DeveloperTerminalProps> = ({ onNavigate
     if (lower === 'help') {
       out.push({
         type: 'out',
-        text: 'Commands: whoami | skills | experience | education | certs | projects | contact | goto <section> | clear',
+        text: 'Commands: whoami | resume | skills | experience | education | certs | projects | contact | goto <section> | clear',
       });
+    } else if (lower === 'resume' || lower === 'goto resume') {
+      out.push({
+        type: 'accent',
+        text: 'Opening dedicated ATS Resume page (/resume)...',
+      });
+      onOpenResume();
     } else if (lower === 'whoami') {
       out.push({
         type: 'accent',

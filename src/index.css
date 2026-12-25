@@ -107,3 +107,22 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* A4 Print & Browser Save-as-PDF rules */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    overflow: visible !important;
+  }
+
+  .grain-overlay {
+    display: none !important;
+  }
+}

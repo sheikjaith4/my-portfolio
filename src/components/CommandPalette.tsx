@@ -6,6 +6,7 @@ import {
   Briefcase,
   Code2,
   Copy,
+  Download,
   FileText,
   FolderGit2,
   RotateCcw,
@@ -14,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { PORTFOLIO_DATA, ProjectSlot } from '../data/portfolio';
+import { downloadResumePdf } from '../utils/generateResumePdf';
 
 interface CommandItem {
   id: string;
@@ -29,6 +31,7 @@ interface CommandPaletteProps {
   onClose: () => void;
   onNavigate: (sectionId: string) => void;
   onOpenProject: (project: ProjectSlot) => void;
+  onOpenResume: () => void;
   onReplayIntro: () => void;
   onToast: (msg: string) => void;
 }
@@ -38,6 +41,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onClose,
   onNavigate,
   onOpenProject,
+  onOpenResume,
   onReplayIntro,
   onToast,
 }) => {
@@ -101,6 +105,29 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
     const actionCommands: CommandItem[] = [
       {
+        id: 'act-open-resume',
+        group: 'ACTIONS',
+        title: 'Open Dedicated ATS Resume Page',
+        subtitle: 'Preview A4 layout & export vector PDF',
+        icon: FileText,
+        action: () => {
+          onOpenResume();
+          onClose();
+        },
+      },
+      {
+        id: 'act-download-resume-pdf',
+        group: 'ACTIONS',
+        title: 'Download Resume PDF (A4)',
+        subtitle: 'Sheik_Jaith_Resume_A4.pdf',
+        icon: Download,
+        action: () => {
+          const filename = downloadResumePdf('concise');
+          onToast(`Downloaded ${filename}`);
+          onClose();
+        },
+      },
+      {
         id: 'act-copy-email',
         group: 'ACTIONS',
         title: 'Copy Email Address',
@@ -149,7 +176,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     ];
 
     return [...navCommands, ...projectCommands, ...docCommands, ...actionCommands];
-  }, [onClose, onNavigate, onOpenProject, onReplayIntro, onToast]);
+  }, [onClose, onNavigate, onOpenProject, onOpenResume, onReplayIntro, onToast]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

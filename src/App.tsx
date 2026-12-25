@@ -20,12 +20,26 @@ import { DeveloperTerminal } from './components/DeveloperTerminal';
 import { InteractiveDotMatrixBanner } from './components/InteractiveDotMatrixBanner';
 import { ContactSection } from './components/ContactSection';
 import { CommandPalette } from './components/CommandPalette';
+import { ResumePage } from './components/ResumePage';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function isResumeLocation(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.pathname.toLowerCase() === '/resume' ||
+    window.location.hash.toLowerCase() === '#/resume'
+  );
+}
+
 export function App() {
   const reducedMotion = usePrefersReducedMotion();
-  const [introDone, setIntroDone] = useState<boolean>(reducedMotion);
+  const [introDone, setIntroDone] = useState<boolean>(
+    reducedMotion || isResumeLocation()
+  );
+  const [currentView, setCurrentView] = useState<'portfolio' | 'resume'>(() =>
+    isResumeLocation() ? 'resume' : 'portfolio'
+  );
   const [activeSection, setActiveSection] = useState<string>('home');
   const [paletteOpen, setPaletteOpen] = useState<boolean>(false);
   const [selectedProject, setSelectedProject] = useState<ProjectSlot | null>(null);
@@ -37,9 +51,22 @@ export function App() {
     window.setTimeout(() => setToastMsg(null), 2600);
   };
 
-  // Sync Lenis smooth scroll with GSAP ScrollTrigger
+  // Sync browser Back/Forward with dedicated Resume page
   useEffect(() => {
-    if (reducedMotion) return;
+    const syncRoute = () => {
+      setCurrentView(isResumeLocation() ? 'resume' : 'portfolio');
+    };
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  // Sync Lenis smooth scroll with GSAP ScrollTrigger on main portfolio view
+  useEffect(() => {
+    if (reducedMotion || currentView === 'resume') return;
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -61,7 +88,7 @@ export function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, currentView]);
 
   // Global Ctrl+K / Cmd+K Command Palette shortcut
   useEffect(() => {
@@ -77,6 +104,8 @@ export function App() {
 
   // Active section detection for floating navigation
   useEffect(() => {
+    if (currentView === 'resume') return;
+
     const sectionIds = PORTFOLIO_DATA.navItems.map((item) => item.id);
     const elements = sectionIds
       .map((id) => document.getElementById(id))
@@ -102,9 +131,31 @@ export function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [introDone]);
+  }, [introDone, currentView]);
+
+  const openResumePage = () => {
+    if (window.location.pathname.toLowerCase() !== '/resume') {
+      window.history.pushState({ view: 'resume' }, '', '/resume');
+    }
+    setCurrentView('resume');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
 
   const handleNavigate = (id: string) => {
+    if (currentView === 'resume') {
+      if (window.location.pathname !== '/') {
+        window.history.pushState({ view: 'portfolio' }, '', '/');
+      }
+      setCurrentView('portfolio');
+      window.setTimeout(() => {
+        const target = document.getElementById(id);
+        if (target) {
+          target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+        }
+      }, 60);
+      return;
+    }
+
     const target = document.getElementById(id);
     if (!target) return;
 
@@ -124,16 +175,18 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white relative selection:bg-[#FF5A1F] selection:text-[#050505]">
+    <div className="min-h-screen bg-[#050505] text-white relative selection:bg-[#FF5A1F] selection:text-[#050505] print:bg-white print:text-black">
       <div className="grain-overlay" aria-hidden="true" />
       <CustomCursor />
 
       {!introDone && <CinematicIntro onComplete={() => setIntroDone(true)} />}
 
       <Navbar
-        activeSection={activeSection}
+        activeSection={currentView === 'resume' ? 'resume' : activeSection}
         onNavigate={handleNavigate}
         onOpenPalette={() => setPaletteOpen(true)}
+        onOpenResume={openResumePage}
+        isResumeView={currentView === 'resume'}
       />
 
       <CommandPalette
@@ -144,27 +197,46 @@ export function App() {
           handleNavigate('work');
           setSelectedProject(proj);
         }}
-        onReplayIntro={() => setIntroDone(false)}
+        onOpenResume={openResumePage}
+        onReplayIntro={() => {
+          if (currentView === 'resume') {
+            handleNavigate('home');
+          }
+          setIntroDone(false);
+        }}
         onToast={showToast}
       />
 
-      <main>
-        <HeroSection introDone={introDone} onNavigate={handleNavigate} />
-        <AboutSection />
-        <SkillsSection />
-        <ExperienceSection />
-        <InterestsSection />
-        <EducationSection />
-        <CertificationsSection />
-        <ProjectsSection
-          selectedProject={selectedProject}
-          onSelectProject={setSelectedProject}
-        />
-        <DeveloperTerminal onNavigate={handleNavigate} />
-        <InteractiveDotMatrixBanner />
-      </main>
+      {currentView === 'resume' ? (
+        <ResumePage onBack={() => handleNavigate('home')} onToast={showToast} />
+      ) : (
+        <>
+          <main>
+            <HeroSection
+              introDone={introDone}
+              onNavigate={handleNavigate}
+              onOpenResume={openResumePage}
+            />
+            <AboutSection />
+            <SkillsSection />
+            <ExperienceSection />
+            <InterestsSection />
+            <EducationSection />
+            <CertificationsSection />
+            <ProjectsSection
+              selectedProject={selectedProject}
+              onSelectProject={setSelectedProject}
+            />
+            <DeveloperTerminal
+              onNavigate={handleNavigate}
+              onOpenResume={openResumePage}
+            />
+            <InteractiveDotMatrixBanner />
+          </main>
 
-      <ContactSection onBackToTop={handleBackToTop} onToast={showToast} />
+          <ContactSection onBackToTop={handleBackToTop} onToast={showToast} />
+        </>
+      )}
 
       {/* Global Toast Notification */}
       <AnimatePresence>
@@ -173,7 +245,7 @@ export function App() {
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 20, opacity: 0 }}
-            className="fixed bottom-6 right-6 z-[120] border border-[#FF5A1F] bg-[#0A0A0A] px-4 py-3 font-display text-xs tracking-[0.14em] uppercase text-white shadow-xl"
+            className="print:hidden fixed bottom-6 right-6 z-[120] border border-[#FF5A1F] bg-[#0A0A0A] px-4 py-3 font-display text-xs tracking-[0.14em] uppercase text-white shadow-xl"
           >
             <span className="inline-block w-2 h-2 rounded-full bg-[#FF5A1F] mr-2.5" />
             {toastMsg}

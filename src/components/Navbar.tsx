@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Command } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Command, FileText } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolio';
 
 interface NavbarProps {
   activeSection: string;
   onNavigate: (id: string) => void;
   onOpenPalette: () => void;
+  onOpenResume: () => void;
+  isResumeView?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   onNavigate,
   onOpenPalette,
+  onOpenResume,
+  isResumeView = false,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -40,7 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        className={`print:hidden fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
             ? 'bg-[#050505]/85 backdrop-blur-md border-b border-white/10 py-3'
             : 'bg-gradient-to-b from-[#050505]/90 to-transparent py-5'
@@ -93,8 +97,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Right actions: Command Palette + Mobile Menu */}
-          <div className="flex items-center gap-2.5">
+          {/* Right actions: Resume + Command Palette + Mobile Menu */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenResume}
+              data-cursor="RESUME"
+              aria-label="Open ATS Resume page"
+              className={`inline-flex items-center gap-1.5 border px-3 py-2 text-[10px] font-display font-semibold tracking-[0.18em] uppercase transition-colors ${
+                isResumeView
+                  ? 'border-[#FF5A1F] bg-[#FF5A1F] text-[#050505]'
+                  : 'border-white/15 bg-[#0A0A0A]/90 text-white hover:border-[#FF5A1F] hover:text-[#FF5A1F]'
+              }`}
+            >
+              <FileText className={`w-3.5 h-3.5 ${isResumeView ? 'text-[#050505]' : 'text-[#FF5A1F]'}`} />
+              <span>RESUME</span>
+            </button>
+
             <button
               type="button"
               onClick={onOpenPalette}
@@ -167,6 +186,29 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </motion.button>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenResume();
+                }}
+                className="group flex items-center justify-between py-3.5 border-b border-white/10 text-left"
+              >
+                <div className="flex items-baseline gap-4">
+                  <span className="font-display text-xs tracking-[0.2em] text-[#FF5A1F]">
+                    10
+                  </span>
+                  <span
+                    className={`font-display text-xl sm:text-3xl font-bold tracking-tight uppercase transition-colors ${
+                      isResumeView ? 'text-[#FF5A1F]' : 'text-white group-hover:text-[#FF5A1F]'
+                    }`}
+                  >
+                    ATS RESUME (PDF)
+                  </span>
+                </div>
+                <FileText className="w-5 h-5 text-[#FF5A1F]" />
+              </button>
             </div>
 
             <div className="pt-8 flex flex-col gap-2 text-xs text-[#999999]">

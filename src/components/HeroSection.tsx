@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, FileText, Mail } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolio';
 import { ParticlePortraitCanvas } from './ParticlePortraitCanvas';
 import { MagneticButton } from './MagneticButton';
@@ -12,9 +12,14 @@ gsap.registerPlugin(ScrollTrigger);
 interface HeroSectionProps {
   introDone: boolean;
   onNavigate: (id: string) => void;
+  onOpenResume: () => void;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ introDone, onNavigate }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  introDone,
+  onNavigate,
+  onOpenResume,
+}) => {
   const sectionRef = useRef<HTMLElement>(null);
   const bgTextRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
@@ -179,6 +184,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ introDone, onNavigate 
               >
                 <Mail className="w-3.5 h-3.5 text-[#FF5A1F]" />
                 <span>{PORTFOLIO_DATA.hero.secondaryCta}</span>
+              </MagneticButton>
+
+              <MagneticButton
+                variant="outline"
+                onClick={onOpenResume}
+                cursorLabel="RESUME"
+              >
+                <FileText className="w-3.5 h-3.5 text-[#FF5A1F]" />
+                <span>RESUME PDF</span>
               </MagneticButton>
             </div>
           </div>

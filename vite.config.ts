@@ -10,6 +10,7 @@ export default defineConfig({
           vendor: ['react', 'react-dom'],
           motion: ['gsap', 'framer-motion', 'lenis'],
           icons: ['lucide-react'],
+          pdf: ['jspdf'],
         },
       },
     },
